@@ -1,0 +1,9 @@
+{
+  "name": "jarvis-mobile-capture",
+  "private": true,
+  "type": "module",
+  "description": "Static PWA: capture receipt photos and upload them to Google Drive for Jarvis. No dependencies, no build step.",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

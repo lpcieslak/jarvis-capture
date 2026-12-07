@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jarvis Capture</title>
+  <meta name="description" content="Snap expense receipts and send them to Jarvis via Google Drive.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Jarvis Capture">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Jarvis Capture</h1>
+    <span id="netPill" class="pill" hidden>Offline</span>
+  </header>
+
+  <main>
+    <div id="setupBanner" class="banner banner--warn" role="alert" hidden>
+      <strong>Setup needed.</strong>
+      This copy has no Google OAuth client id yet. Put your “Web application” client id in
+      <code>config.js</code> (see README). Receipts you capture are kept on this phone and upload once it is set up.
+    </div>
+
+    <div id="authBox" class="auth" hidden>
+      <button id="signInBtn" type="button" class="btn btn--accent btn--block" disabled>Sign in with Google</button>
+      <p id="authMsg" class="muted small" hidden></p>
+    </div>
+
+    <section class="panel" aria-labelledby="captureHeading">
+      <h2 id="captureHeading" class="visually-hidden">Capture</h2>
+
+      <label for="cameraInput" class="btn btn--primary btn--huge" id="cameraBtn">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+        <span>Take photo</span>
+      </label>
+      <input id="cameraInput" class="file-input" type="file" accept="image/*" capture="environment">
+
+      <label for="filesInput" class="btn btn--secondary btn--block">Choose files (photos or PDF)</label>
+      <input id="filesInput" class="file-input" type="file" accept="image/*,application/pdf" multiple>
+
+      <p id="busyMsg" class="muted small center" role="status" aria-live="polite" hidden>Preparing…</p>
+
+      <fieldset class="field">
+        <legend>Paid with</legend>
+        <div id="cardChips" class="chips"></div>
+        <p id="cardsHint" class="muted small" hidden></p>
+      </fieldset>
+
+      <div class="field">
+        <label for="noteInput" class="field-label">Note <span class="muted">(optional)</span></label>
+        <textarea id="noteInput" rows="2" maxlength="500" placeholder="e.g. Client dinner — 4 people" autocomplete="off"></textarea>
+        <div id="noteCount" class="muted small right">0 / 500</div>
+      </div>
+    </section>
+
+    <section class="recent" aria-labelledby="recentHeading">
+      <div class="section-head">
+        <h2 id="recentHeading">Recent</h2>
+        <button id="refreshBtn" type="button" class="btn btn--small">Refresh</button>
+      </div>
+      <p id="recentMsg" class="muted small" hidden></p>
+      <ul id="recentList" class="rows"></ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
