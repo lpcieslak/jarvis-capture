@@ -2,7 +2,7 @@
 // Bump CACHE_VERSION on every deploy (including config.js edits) so installed
 // copies fetch the new shell; old caches are deleted on activate.
 
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const CACHE_PREFIX = 'jarvis-capture-shell-';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 

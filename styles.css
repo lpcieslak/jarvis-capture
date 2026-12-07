@@ -167,7 +167,17 @@ main { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
 .field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .field legend, .field-label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 8px; padding: 0; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips {
+  /* One row; if there are ever more cards than fit, it scrolls sideways. */
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0; /* room for the focus ring */
+}
+.chips::-webkit-scrollbar { display: none; }
 .chip-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .chip {
   --chip: var(--chip-gray);
@@ -175,15 +185,15 @@ main { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: 8px 12px;
+  flex: none;
+  white-space: nowrap;
   border-radius: 999px;
   border: 2px solid var(--border);
   background: var(--surface);
   font-weight: 600;
   font-size: 15px;
   cursor: pointer;
-  max-width: 100%;
-  overflow-wrap: anywhere;
 }
 .chip::before {
   content: "";

@@ -5,7 +5,7 @@ import * as auth from './js/auth.js';
 import * as drive from './js/drive.js';
 import * as uploader from './js/uploader.js';
 import { toUploadJpeg } from './js/imageproc.js';
-import { DETECT_LABEL, findCard, normalizeCards, parseCardsFile, resolveCardChoice } from './lib/cards.js';
+import { DETECT_LABEL, DETECT_TITLE, findCard, normalizeCards, parseCardsFile, resolveCardChoice } from './lib/cards.js';
 import { classifyPickedFile } from './lib/image.js';
 import { JPEG_MIME, KEYS, NOTE_MAX_CHARS, PDF_MIME } from './lib/metadata.js';
 import { STATES, pendingCount } from './lib/queue.js';
@@ -97,6 +97,8 @@ function renderChips() {
     label.htmlFor = input.id;
     label.className = card.id ? `chip chip--${card.color}` : 'chip chip--detect';
     label.textContent = card.name;
+    if (!card.id) label.title = DETECT_TITLE;
+    if (!card.id) input.setAttribute('aria-label', DETECT_TITLE);
     box.append(input, label);
   });
   renderCardsHint();

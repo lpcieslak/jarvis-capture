@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../config.js';
 import * as cardsModule from '../lib/cards.js';
-import { CARD_COLORS, MAX_CARDS, findCard, normalizeCards, parseCardsFile, resolveCardChoice } from '../lib/cards.js';
+import { CARD_COLORS, DETECT_LABEL, DETECT_TITLE, MAX_CARDS, findCard, normalizeCards, parseCardsFile, resolveCardChoice } from '../lib/cards.js';
 import { cardsFileQuery } from '../lib/metadata.js';
 import {
   buildImplicitAuthUrl,
@@ -80,6 +80,11 @@ describe('cards', () => {
       assert.equal(parseCardsFile(bad), null, bad);
     }
     assert.deepEqual(parseCardsFile(fileText([A, { id: '' }])).cards, [A], 'bad entries dropped, good ones kept');
+  });
+
+  test('the detect chip is short; its full meaning is the accessible name', () => {
+    assert.ok(DETECT_LABEL.length <= 8, DETECT_LABEL);
+    assert.equal(DETECT_TITLE, 'Detect from receipt');
   });
 
   test('cards file query', () => {
