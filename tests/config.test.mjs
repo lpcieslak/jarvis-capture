@@ -17,9 +17,9 @@ import {
 } from '../lib/oauth.js';
 
 describe('config.js', () => {
-  test('ships the placeholder client id and no card list', () => {
-    assert.equal(CONFIG.clientId, 'REPLACE_WITH_WEB_CLIENT_ID.apps.googleusercontent.com');
-    assert.equal(isPlaceholderClientId(CONFIG.clientId), true);
+  test('ships a real web client id and no card list', () => {
+    assert.match(CONFIG.clientId, /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/);
+    assert.equal(isPlaceholderClientId(CONFIG.clientId), false);
     assert.equal('cards' in CONFIG, false, 'card names must never be in this public code');
     assert.equal('DEFAULT_CARDS' in cardsModule, false);
   });

@@ -4,7 +4,7 @@
 export const CONFIG = {
   // OAuth 2.0 client id of type "Web application", created in the SAME Google
   // Cloud project as the Jarvis macOS OAuth client (see README).
-  clientId: 'REPLACE_WITH_WEB_CLIENT_ID.apps.googleusercontent.com',
+  clientId: '781660288140-e8b77to847vmt32sdrj9g6flid8gid2r.apps.googleusercontent.com',
 
   // 'auto' | 'popup' | 'redirect'.
   // 'popup'    = Google Identity Services token client (popup window).
