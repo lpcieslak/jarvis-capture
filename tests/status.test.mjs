@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { LABELS, localStatus, noteSnippet, remoteStatus } from '../lib/status.js';
+import { LABELS, localStatus, noteSnippet, remoteStatus, showsUploadedHistory } from '../lib/status.js';
 import { STATES } from '../lib/queue.js';
 
 describe('remoteStatus (from Drive appProperties)', () => {
@@ -72,5 +72,18 @@ describe('noteSnippet', () => {
     assert.equal(noteSnippet('x'.repeat(81)), `${'x'.repeat(79)}…`);
     assert.equal(noteSnippet('😀'.repeat(100), 10), `${'😀'.repeat(9)}…`);
     assert.equal(noteSnippet(undefined), '');
+  });
+});
+
+describe('showsUploadedHistory (Recent list while signed out)', () => {
+  test('hidden when configured but signed out or expired', () => {
+    assert.equal(showsUploadedHistory({ signedIn: false, configured: true }), false);
+    assert.equal(showsUploadedHistory({}), false);
+  });
+  test('shown when signed in', () => {
+    assert.equal(showsUploadedHistory({ signedIn: true, configured: true }), true);
+  });
+  test('shown when not configured (nothing can be on Drive)', () => {
+    assert.equal(showsUploadedHistory({ signedIn: false, configured: false }), true);
   });
 });

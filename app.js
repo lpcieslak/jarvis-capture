@@ -9,7 +9,7 @@ import { DETECT_LABEL, DETECT_TITLE, findCard, normalizeCards, parseCardsFile, r
 import { classifyPickedFile } from './lib/image.js';
 import { JPEG_MIME, KEYS, NOTE_MAX_CHARS, PDF_MIME } from './lib/metadata.js';
 import { STATES, pendingCount } from './lib/queue.js';
-import { LABELS, localStatus, noteSnippet, remoteStatus } from './lib/status.js';
+import { LABELS, localStatus, noteSnippet, remoteStatus, showsUploadedHistory } from './lib/status.js';
 
 const CARD_KEY = 'jarvisCapture.card';
 const CARDS_CACHE_KEY = 'jarvisCapture.cards';
@@ -162,6 +162,10 @@ function buildRows() {
     status: localStatus(it, ctx),
     item: it,
   }));
+  // Signed out (or the token expired): show only what is still on this phone,
+  // never the Drive list or its cached copy.
+  if (!showsUploadedHistory(ctx)) return pendingRows;
+
   const pendingIds = new Set(queueItems.map((it) => it.captureID));
 
   const remoteRows = remoteFiles
@@ -260,9 +264,9 @@ function renderRecent() {
   let text = '';
   if (refreshing) text = 'Refreshing…';
   else if (recentError) text = recentError;
-  else if (!rows.length) {
-    text = auth.isSignedIn() || !auth.isConfigured() ? 'No receipts yet.' : 'Sign in to see receipts on Drive.';
-  }
+  else if (!showsUploadedHistory({ signedIn: auth.isSignedIn(), configured: auth.isConfigured() })) {
+    text = 'Sign in to see your recent receipts.';
+  } else if (!rows.length) text = 'No receipts yet.';
   msg.textContent = text;
   msg.hidden = !text;
   $('refreshBtn').disabled = refreshing;
