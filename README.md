@@ -117,9 +117,10 @@ the list in the user's own Drive instead:
   an hour). A sign-in window is only ever opened from a tap on the sign-in button.
   When the token is missing or expired, queued uploads wait and the button reads
   **Sign in to upload N pending**. A 401 from Drive clears the token and shows the
-  button again; it does not count as a failed attempt. While signed out the Recent
-  list shows only captures still waiting on the phone: receipts already on Drive
-  (and the cached copy of that list) appear again after sign-in.
+  button again; it does not count as a failed attempt. While signed out the page
+  shows nothing from the account: **Paid with** offers only Detect, and the Recent
+  list shows only captures still waiting on the phone. The cached cards and Drive
+  list stay on the phone and appear again after sign-in.
 - **Queue**: items go `queued → uploading → uploaded | failed`. The queue runs on app
   open, on `online`, when the app becomes visible, after each capture and after
   sign-in. Transient failures (network, 408, 429, 5xx, rate-limit 403s) back off

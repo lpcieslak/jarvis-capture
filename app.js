@@ -9,7 +9,7 @@ import { DETECT_LABEL, DETECT_TITLE, findCard, normalizeCards, parseCardsFile, r
 import { classifyPickedFile } from './lib/image.js';
 import { JPEG_MIME, KEYS, NOTE_MAX_CHARS, PDF_MIME } from './lib/metadata.js';
 import { STATES, pendingCount } from './lib/queue.js';
-import { LABELS, localStatus, noteSnippet, remoteStatus, showsUploadedHistory } from './lib/status.js';
+import { LABELS, localStatus, noteSnippet, remoteStatus, showsAccountData } from './lib/status.js';
 
 const CARD_KEY = 'jarvisCapture.card';
 const CARDS_CACHE_KEY = 'jarvisCapture.cards';
@@ -21,7 +21,7 @@ const $ = (id) => document.getElementById(id);
 // Cards come from Jarvis's cards file in Drive (never from this public code);
 // the last list read is kept on this phone so it works offline.
 let cards = loadCachedCards();
-let selectedCard = resolveCardChoice(lsGet(CARD_KEY), cards);
+let selectedCard = null; // set by renderChips() from the cards on show
 let queueItems = [];
 let remoteFiles = loadRecentCache();
 let recentError = null;
@@ -77,10 +77,25 @@ function toast(message, kind = 'info') {
 
 // ---------- rendering ----------
 
+function accountVisible() {
+  return showsAccountData({ signedIn: auth.isSignedIn(), configured: auth.isConfigured() });
+}
+
+// Signed out, the cached cards stay on the phone (for the next sign-in) but are
+// never shown: only "Detect" is offered.
+function shownCards() {
+  return accountVisible() ? cards : [];
+}
+
+let chipsShowAccount = null;
+
 function renderChips() {
+  const shown = shownCards();
+  chipsShowAccount = accountVisible();
+  selectedCard = resolveCardChoice(lsGet(CARD_KEY), shown);
   const box = $('cardChips');
   box.replaceChildren();
-  const options = [{ id: null, name: DETECT_LABEL, color: null }, ...cards];
+  const options = [{ id: null, name: DETECT_LABEL, color: null }, ...shown];
   options.forEach((card, i) => {
     const input = document.createElement('input');
     input.type = 'radio';
@@ -91,7 +106,8 @@ function renderChips() {
     input.checked = (card.id || null) === selectedCard;
     input.addEventListener('change', () => {
       selectedCard = card.id || null;
-      lsSet(CARD_KEY, selectedCard || '');
+      // Picking Detect while signed out (the only choice) keeps the saved card.
+      if (chipsShowAccount) lsSet(CARD_KEY, selectedCard || '');
     });
     const label = document.createElement('label');
     label.htmlFor = input.id;
@@ -107,7 +123,7 @@ function renderChips() {
 function renderCardsHint() {
   const hint = $('cardsHint');
   let text = '';
-  if (!cards.length && auth.isConfigured()) {
+  if (!shownCards().length && auth.isConfigured()) {
     text = auth.isSignedIn()
       ? 'Your cards appear here once Jarvis on your Mac has checked Drive (within 10 minutes).'
       : 'Your cards appear here after you sign in.';
@@ -164,7 +180,7 @@ function buildRows() {
   }));
   // Signed out (or the token expired): show only what is still on this phone,
   // never the Drive list or its cached copy.
-  if (!showsUploadedHistory(ctx)) return pendingRows;
+  if (!showsAccountData(ctx)) return pendingRows;
 
   const pendingIds = new Set(queueItems.map((it) => it.captureID));
 
@@ -212,7 +228,7 @@ function renderRow(r) {
   time.className = 'row-time';
   time.textContent = `${formatWhen(r.when)}${r.isPdf ? ' · PDF' : ''}`;
   top.append(time);
-  const card = findCard(r.card, cards);
+  const card = accountVisible() ? findCard(r.card, cards) : null;
   if (card) {
     const tag = document.createElement('span');
     tag.className = `row-tag chip--${card.color}`;
@@ -264,7 +280,7 @@ function renderRecent() {
   let text = '';
   if (refreshing) text = 'Refreshing…';
   else if (recentError) text = recentError;
-  else if (!showsUploadedHistory({ signedIn: auth.isSignedIn(), configured: auth.isConfigured() })) {
+  else if (!accountVisible()) {
     text = 'Sign in to see your recent receipts.';
   } else if (!rows.length) text = 'No receipts yet.';
   msg.textContent = text;
@@ -274,7 +290,8 @@ function renderRecent() {
 
 function render() {
   renderTop();
-  renderCardsHint();
+  if (chipsShowAccount !== accountVisible()) renderChips(); // signed in / out / expired
+  else renderCardsHint();
   renderRecent();
 }
 
@@ -302,7 +319,6 @@ async function refreshCards(token) {
     for (const w of parsed.warnings) console.warn('[cards]', w);
     cards = parsed.cards;
     lsSet(CARDS_CACHE_KEY, JSON.stringify(cards));
-    selectedCard = resolveCardChoice(lsGet(CARD_KEY), cards);
     renderChips();
   } catch (e) {
     if (e && e.status === 401) throw e;
@@ -437,11 +453,10 @@ function registerServiceWorker() {
 }
 
 async function main() {
-  renderChips();
   updateNoteCount();
   wire();
   auth.initAuth(CONFIG);
-  render();
+  render(); // draws the chips too, once sign-in is known
   registerServiceWorker();
   await reloadQueue();
   uploader.processQueue();
